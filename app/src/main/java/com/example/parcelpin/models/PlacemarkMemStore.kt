@@ -1,23 +1,55 @@
 package com.example.parcelpin.models
 
-class PlacemarkMemStore : PlacemarkStore {
+import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
+import java.io.File
+import java.util.concurrent.atomic.AtomicLong
+
+class PlacemarkMemStore(private val file: File){
 
     private val placemarks = ArrayList<PlacemarkModel>()
-    private var lastId = 0L
+    private val lastId = AtomicLong(0L)
 
-    private fun getId(): Long = lastId++
+    private val gson = GsonBuilder()
+        .setPrettyPrinting()
+        .create()
 
-    override fun findAll(): List<PlacemarkModel> {
+    init {
+        load()
+    }
+
+    private fun load() {
+        if (!file.exists()) return
+
+        val type = object : TypeToken<ArrayList<PlacemarkModel>>() {}.type
+        val loaded: ArrayList<PlacemarkModel> =
+            gson.fromJson(file.readText(), type) ?: arrayListOf()
+
+        placemarks.clear()
+        placemarks.addAll(loaded)
+
+        // Restore highest exisiting ID so new marks don't reuse IDs after restart
+        lastId.set(placemarks.maxByOrNull { it.id }?.id ?: 0L)
+    }
+
+    private fun save() {
+        file.parentFile?.mkdirs()
+        file.writeText(gson.toJson(placemarks))
+    }
+    //private fun getId(): Long = lastId++
+
+    fun findAll(): List<PlacemarkModel> {
         return placemarks
     }
 
-    override fun create(placemark: PlacemarkModel) {
+    fun create(placemark: PlacemarkModel) {
         placemark.validate()
-        placemark.id = getId()
+        placemark.id = lastId.incrementAndGet()
         placemarks.add(placemark)
+        save()
     }
 
-    override fun update (placemark: PlacemarkModel): Boolean {
+    fun update (placemark: PlacemarkModel): Boolean {
         placemark.validate()
         val foundPlacemark = findOne(placemark.id)
         if (foundPlacemark != null) {
@@ -27,17 +59,22 @@ class PlacemarkMemStore : PlacemarkStore {
             foundPlacemark.latitude = placemark.latitude
             foundPlacemark.longitude = placemark.longitude
             foundPlacemark.zoom = placemark.zoom
+            save()
             return true
         }
         return false
     }
 
 
-    override fun delete(id: Long): Boolean {
-        return placemarks.removeIf { it.id == id }
+    fun delete(id: Long): Boolean {
+        val removed = placemarks.removeIf { it.id == id }
+        if (removed){
+            save()
+        }
+        return removed
     }
 
-    override fun findOne(id: Long): PlacemarkModel? {
+    fun findOne(id: Long): PlacemarkModel? {
         return placemarks.find { it.id == id }
     }
 

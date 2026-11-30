@@ -2,9 +2,10 @@ package com.example.parcelpin.main
 
 import com.example.parcelpin.models.PlacemarkMemStore
 import com.example.parcelpin.models.PlacemarkModel
+import java.io.File
 import java.util.Scanner
 
-val store = PlacemarkMemStore()
+val store = PlacemarkMemStore(file = File("placemarks.json"))
 
 fun main() {
     val scanner = Scanner(System.`in`)
