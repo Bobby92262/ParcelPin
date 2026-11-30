@@ -1,6 +1,7 @@
 package com.example.parcelpin
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
@@ -84,6 +85,21 @@ class AddEditActivity : AppCompatActivity() {
                 logoChoice.setSelection(previousLogoPos)
             }
         }
+
+    private var selectedLatitude: Double?= null
+    private var selectedLongitude: Double?= null
+
+    private val mapPicker =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val data = result.data ?: return@registerForActivityResult
+                selectedLatitude = data.getDoubleExtra("latitude", 0.0)
+                selectedLongitude = data.getDoubleExtra("longitude", 0.0)
+                selectedLatitude.let { xInput.setText(it.toString()) }
+                selectedLongitude.let { yInput.setText(it.toString()) }
+            }
+        }
+
     @SuppressLint("MissingInflatedId")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -108,6 +124,18 @@ class AddEditActivity : AppCompatActivity() {
 
         yInput =
             findViewById(R.id.yInput)
+
+        findViewById<Button>(R.id.buttonLoc).setOnClickListener {
+            val inent = Intent(this, MapPickerActivity::class.java)
+
+            xInput.text.toString().toDoubleOrNull()?.let { intent.putExtra("latitude", it)}
+            yInput.text.toString().toDoubleOrNull()?.let { intent.putExtra("longitude", it)}
+            val currentTitle = titleInput.text.toString().trim()
+            if (currentTitle.isNotEmpty()){
+                intent.putExtra("title", currentTitle)
+            }
+            mapPicker.launch(inent)
+        }
 
         // Bind Logo Display and Choice
         logoDisplay = findViewById(R.id.logoDisplay)
