@@ -17,5 +17,15 @@
 
         <!-- Status Bar -->
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+
     </style>
+
+    <!--- Splash Screen Theme -->
+    <style name="Theme.ParcelPin.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/split_orange_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_cardboard_box</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/split_text_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.ParcelPin</item>
+    </style>
+
 </resources>
